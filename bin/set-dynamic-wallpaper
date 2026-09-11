@@ -2,12 +2,25 @@
 
 set -u
 
-WALLPAPER_DIR="/home/soeke/Arch-Config/wallpaper/dynamic"
+if [[ -f "$HOME/.config/hypr/.host" ]]; then
+    export HOST=$(cat "$HOME/.config/hypr/.host")
+fi
+# Determine wallpaper directory based on HOST
+if [[ -n "$HOST" && -d "$HOME/Arch-Config/hosts/$HOST/wallpaper" ]]; then
+    WALLPAPER_DIR="$HOME/Arch-Config/hosts/$HOST/wallpaper"
+else
+    # Fallback to global wallpaper dir if host-specific one doesn't exist
+    WALLPAPER_DIR="$HOME/Arch-Config/wallpaper/dynamic"
+fi
 
 # Empty means all monitors. For a specific monitor, use e.g. "DP-1".
 MONITOR=""
 
 STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/dynamic-hyprpaper-current"
+
+# Ensure the current wallpaper directory exists
+CURRENT_WALLPAPER_DIR="$HOME/.config/hypr/current-wallpaper"
+mkdir -p "$CURRENT_WALLPAPER_DIR"
 
 # An unmatched glob should expand to nothing.
 shopt -s nullglob
@@ -63,6 +76,11 @@ if [[ -f "$STATE_FILE" ]] &&
    [[ "$(<"$STATE_FILE")" == "$CURRENT_STATE" ]]; then
     exit 0
 fi
+
+# Copy the selected wallpaper to the shared location
+echo "Copying wallpaper to $CURRENT_WALLPAPER_DIR/wallpaper.jpg"
+cp -f "$WALLPAPER" "$CURRENT_WALLPAPER_DIR/wallpaper.jpg"
+
 
 echo "Date/time:  $(date '+%F %T')"
 echo "Frames:     $FRAME_COUNT"
